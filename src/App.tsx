@@ -4,7 +4,7 @@ import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { Navbar } from './components/Navbar.tsx';
 import { BookingNotificationOverlay } from './components/BookingNotificationCenter.tsx';
 import { OfflineIndicator } from './components/OfflineIndicator.tsx';
-import { PWAInstallButton } from './components/PWAInstallButton.tsx';
+import { PWAInstallBanner, PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { useAuth, type UserRole } from './context/AuthContext.tsx';
 import { BookingNotificationProvider } from './context/BookingNotificationContext.tsx';
 import { useLanguage } from './context/LanguageContext.tsx';
@@ -90,6 +90,7 @@ export default function App() {
           <Navbar />
           <BookingNotificationOverlay />
           <OfflineIndicator />
+          <PWAInstallBanner />
           <main className="flex-grow-1">
           <Routes>
             <Route path="/" element={<HomePage />} />

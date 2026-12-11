@@ -49,12 +49,43 @@ function detectIOS(): boolean {
   return (isIPhoneIPadIPod || isIPadOS) && !('MSStream' in window);
 }
 
+function detectAndroid(): boolean {
+  if (typeof window === 'undefined') return false;
+  return /Android/i.test(window.navigator.userAgent);
+}
+
+function detectInAppBrowser(): boolean {
+  if (typeof window === 'undefined') return false;
+  const ua = window.navigator.userAgent || '';
+  return /FBAN|FBAV|Instagram|WhatsApp|Line\/|MicroMessenger|Snapchat|; wv\)|WebView/i.test(ua);
+}
+
+function detectInIframe(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return window.self !== window.top;
+  } catch {
+    return true;
+  }
+}
+
+export function getAndroidChromeIntentUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  if (!detectAndroid()) return null;
+  const { host, pathname, search, hash } = window.location;
+  if (!host) return null;
+  return `intent://${host}${pathname}${search}${hash}#Intent;scheme=https;package=com.android.chrome;end`;
+}
+
 export function usePWAInstall() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(
     () => capturedDeferredPrompt
   );
   const [isInstalled, setIsInstalled] = useState<boolean>(detectStandalone);
   const [isIOS] = useState<boolean>(detectIOS);
+  const [isAndroid] = useState<boolean>(detectAndroid);
+  const [isInAppBrowser] = useState<boolean>(detectInAppBrowser);
+  const [isInIframe] = useState<boolean>(detectInIframe);
 
   useEffect(() => {
     if (detectStandalone()) {
@@ -106,6 +137,9 @@ export function usePWAInstall() {
   return {
     canInstall: !isInstalled && Boolean(deferredPrompt),
     isIOS: !isInstalled && isIOS,
+    isAndroid,
+    isInAppBrowser,
+    isInIframe,
     isInstalled,
     promptInstall,
   };
