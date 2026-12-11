@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Languages, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
+import { BookingNotificationBell } from './BookingNotificationCenter.tsx';
+import { PWAInstallButton } from './PWAInstallButton.tsx';
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -122,6 +124,8 @@ export function Navbar() {
           </nav>
 
           <div className="d-none d-lg-flex align-items-center gap-2 flex-shrink-0">
+            <PWAInstallButton />
+            <BookingNotificationBell />
             {languageSwitch}
             {user ? (
               <button
@@ -144,6 +148,8 @@ export function Navbar() {
           </div>
 
           <div className="d-flex d-lg-none align-items-center gap-2">
+            <PWAInstallButton compact />
+            <BookingNotificationBell />
             {languageSwitch}
             <button
               type="button"
@@ -206,7 +212,8 @@ export function Navbar() {
                 {t.nav.staffLogin}
               </Link>
             ) : null}
-            <div className="pt-2">
+            <div className="pt-2 d-flex flex-column gap-2">
+              <PWAInstallButton fullWidth onAction={() => setMobileOpen(false)} />
               {user ? (
                 <button
                   type="button"

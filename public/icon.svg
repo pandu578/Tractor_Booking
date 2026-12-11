@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Vijay Tractor Service">
+  <defs>
+    <linearGradient id="vtsBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#16a34a" />
+      <stop offset="100%" stop-color="#14532d" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#vtsBg)" />
+  <circle cx="256" cy="256" r="204" fill="none" stroke="#ffffff" stroke-opacity="0.14" stroke-width="6" />
+  <!-- Tractor Silhouette -->
+  <g fill="#ffffff">
+    <!-- Exhaust stack -->
+    <rect x="334" y="138" width="18" height="62" rx="6" />
+    <path d="M334 146 L352 146 L362 132 L346 126 Z" />
+    <!-- Cab roof & frame -->
+    <rect x="148" y="138" width="128" height="18" rx="9" />
+    <rect x="160" y="150" width="16" height="84" rx="6" />
+    <rect x="252" y="150" width="16" height="84" rx="6" />
+    <!-- Engine hood & chassis -->
+    <path d="M150 226 L366 226 C380 226 390 236 390 250 L390 302 L144 302 L144 238 C144 231 146 226 150 226 Z" />
+    <!-- Grille accent -->
+    <rect x="358" y="246" width="16" height="38" rx="4" fill="#15803d" opacity="0.55" />
+    <!-- Rear big wheel -->
+    <circle cx="192" cy="316" r="76" fill="#14532d" />
+    <circle cx="192" cy="316" r="66" fill="#ffffff" />
+    <circle cx="192" cy="316" r="34" fill="#15803d" />
+    <circle cx="192" cy="316" r="14" fill="#ffffff" />
+    <!-- Front small wheel -->
+    <circle cx="352" cy="340" r="52" fill="#14532d" />
+    <circle cx="352" cy="340" r="44" fill="#ffffff" />
+    <circle cx="352" cy="340" r="20" fill="#15803d" />
+    <circle cx="352" cy="340" r="8" fill="#ffffff" />
+  </g>
+</svg>

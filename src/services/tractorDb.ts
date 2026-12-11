@@ -719,6 +719,30 @@ export function subscribeOwnerBookings(
   );
 }
 
+export function subscribePendingBookingAlerts(
+  onData: (bookings: BookingDoc[]) => void,
+  onError: (message: string) => void
+): Unsubscribe {
+  const path = 'bookings';
+  const q = query(collection(db, 'bookings'), where('status', '==', 'Pending'), limit(30));
+  return onSnapshot(
+    q,
+    (snap) => {
+      const items = snap.docs
+        .map((d) => mapBookingDoc(d.id, d.data() as Record<string, unknown>))
+        .sort((a, b) => b.createdAtMs - a.createdAtMs);
+      onData(items);
+    },
+    (err) => {
+      try {
+        handleFirestoreError(err, OperationType.LIST, path);
+      } catch (wrapped) {
+        onError(wrapped instanceof Error ? wrapped.message : 'Unable to listen for booking alerts.');
+      }
+    }
+  );
+}
+
 export function subscribeOwnerCustomers(
   onData: (customers: CustomerDoc[]) => void,
   onError: (message: string) => void

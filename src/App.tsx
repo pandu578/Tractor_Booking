@@ -2,7 +2,11 @@ import { useEffect, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { Navbar } from './components/Navbar.tsx';
+import { BookingNotificationOverlay } from './components/BookingNotificationCenter.tsx';
+import { OfflineIndicator } from './components/OfflineIndicator.tsx';
+import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { useAuth, type UserRole } from './context/AuthContext.tsx';
+import { BookingNotificationProvider } from './context/BookingNotificationContext.tsx';
 import { useLanguage } from './context/LanguageContext.tsx';
 import { HomePage } from './pages/HomePage.tsx';
 import { StatusPage } from './pages/StatusPage.tsx';
@@ -80,10 +84,13 @@ export default function App() {
   const { t } = useLanguage();
   return (
     <ErrorBoundary>
-      <RouteSeoSync />
-      <div className="min-vh-100 d-flex flex-column">
-        <Navbar />
-        <main className="flex-grow-1">
+      <BookingNotificationProvider>
+        <RouteSeoSync />
+        <div className="min-vh-100 d-flex flex-column">
+          <Navbar />
+          <BookingNotificationOverlay />
+          <OfflineIndicator />
+          <main className="flex-grow-1">
           <Routes>
             <Route path="/" element={<HomePage />} />
             <Route path="/status" element={<StatusPage />} />
@@ -126,10 +133,12 @@ export default function App() {
               >
                 {t.nav.customerCare}
               </Link>
+              <PWAInstallButton />
             </div>
           </div>
         </footer>
-      </div>
+        </div>
+      </BookingNotificationProvider>
     </ErrorBoundary>
   );
 }
