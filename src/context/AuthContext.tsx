@@ -172,8 +172,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           setAuthErrorCode('auth/not-authorized');
           setAuthError(
             attemptedEmail
-              ? `Signed in as ${attemptedEmail}, which is not authorized yet. Sign in with the Owner Google account (${OWNER_EMAIL}), or ask the Owner to add ${attemptedEmail} in Owner Dashboard → Driver Account.`
-              : `This Google account is not authorized as Owner or Driver. Sign in with ${OWNER_EMAIL} or ask the Owner to authorize your email.`
+              ? `Signed in as ${attemptedEmail}, which is not authorized yet. Sign in with the authorized Owner Google account, or ask the Owner to add ${attemptedEmail} in Owner Dashboard → Driver Account.`
+              : `This Google account is not authorized as Owner or Driver. Sign in with the authorized Owner account or ask the Owner to authorize your email.`
           );
           await signOut(auth).catch(() => {});
         } else {
@@ -215,8 +215,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           const emailLabel = attemptedEmail || 'this Google account';
           const msg =
             preferredPortal === 'driver'
-              ? `${emailLabel} is not registered as the active Driver yet. Sign in as Owner (${OWNER_EMAIL}) first and add ${emailLabel} under Owner Dashboard → Driver Account.`
-              : `${emailLabel} is not authorized as Owner or Driver. Please choose ${OWNER_EMAIL} for Owner Login, or add ${emailLabel} under Owner Dashboard → Driver Account.`;
+              ? `${emailLabel} is not registered as the active Driver yet. Sign in as Owner first and add ${emailLabel} under Owner Dashboard → Driver Account.`
+              : `${emailLabel} is not authorized as Owner or Driver. Please sign in with the authorized Owner account, or add ${emailLabel} under Owner Dashboard → Driver Account.`;
           setAuthErrorCode('auth/not-authorized');
           setAuthError(msg);
           setUser(null);

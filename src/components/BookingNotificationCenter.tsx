@@ -4,9 +4,11 @@ import {
   Bell,
   BellOff,
   BellRing,
+  Check,
   CheckCheck,
   Phone,
   Tractor,
+  Trash2,
   Volume2,
   VolumeX,
   X,
@@ -18,19 +20,22 @@ import { formatDateIN, normalizeIndianMobile } from '../utils/format.ts';
 
 export function BookingNotificationBell() {
   const { user } = useAuth();
-  const { lang, t, translateServiceName } = useLanguage();
+  const { lang, t, translateServiceName, translateStatus } = useLanguage();
   const navigate = useNavigate();
   const {
     pendingBookings,
     unreadIds,
     unreadCount,
+    readCount,
     soundEnabled,
     permission,
     requestBrowserPermission,
     toggleSound,
-    playNotificationChime,
+    sendTestAlert,
     markSeen,
     markAllSeen,
+    dismissNotification,
+    dismissReadNotifications,
   } = useBookingNotifications();
 
   const [open, setOpen] = useState(false);
@@ -96,7 +101,7 @@ export function BookingNotificationBell() {
         <div
           className="vts-card bg-white shadow-lg position-fixed overflow-hidden"
           style={{
-            width: 'min(380px, calc(100vw - 24px))',
+            width: 'min(390px, calc(100vw - 24px))',
             top: '68px',
             right: '12px',
             zIndex: 1055,
@@ -115,16 +120,26 @@ export function BookingNotificationBell() {
                 {n.panelTitle} ({pendingBookings.length})
               </span>
             </div>
-            <div className="d-flex align-items-center gap-1">
+            <div className="d-flex align-items-center gap-1 flex-wrap justify-content-end">
               {unreadCount > 0 ? (
                 <button
                   type="button"
                   onClick={markAllSeen}
-                  className="btn btn-sm btn-link text-decoration-none py-0 px-1 small fw-semibold"
+                  className="btn btn-sm btn-link text-decoration-none py-0 px-1 small fw-semibold d-inline-flex align-items-center gap-1"
                   style={{ color: '#166534' }}
                 >
-                  <CheckCheck size={14} className="me-1" />
+                  <CheckCheck size={14} />
                   <span>{n.markAllRead}</span>
+                </button>
+              ) : null}
+              {readCount > 0 ? (
+                <button
+                  type="button"
+                  onClick={dismissReadNotifications}
+                  className="btn btn-sm btn-link text-decoration-none py-0 px-1 small fw-semibold text-danger d-inline-flex align-items-center gap-1"
+                >
+                  <Trash2 size={13} />
+                  <span>{n.dismissRead}</span>
                 </button>
               ) : null}
               <button
@@ -173,16 +188,14 @@ export function BookingNotificationBell() {
                 {soundEnabled ? <Volume2 size={13} /> : <VolumeX size={13} />}
                 <span>{soundEnabled ? n.soundOn : n.soundMuted}</span>
               </button>
-              {soundEnabled ? (
-                <button
-                  type="button"
-                  onClick={playNotificationChime}
-                  className="btn btn-sm btn-outline-secondary bg-white"
-                  title={n.testAlert}
-                >
-                  {n.testAlert}
-                </button>
-              ) : null}
+              <button
+                type="button"
+                onClick={() => void sendTestAlert()}
+                className="btn btn-sm btn-outline-secondary bg-white"
+                title={n.testAlert}
+              >
+                {n.testAlert}
+              </button>
             </div>
           </div>
 
@@ -200,8 +213,8 @@ export function BookingNotificationBell() {
                     style={{ backgroundColor: isUnread ? '#f4f9f5' : '#ffffff' }}
                   >
                     <div className="d-flex justify-content-between align-items-start gap-2">
-                      <div>
-                        <div className="d-flex align-items-center gap-2">
+                      <div className="min-w-0">
+                        <div className="d-flex align-items-center flex-wrap gap-1">
                           <span className="fw-bold small" style={{ color: '#0f3d21' }}>
                             {b.customerName}
                           </span>
@@ -216,7 +229,38 @@ export function BookingNotificationBell() {
                             >
                               {n.newTag}
                             </span>
-                          ) : null}
+                          ) : (
+                            <span
+                              className="fw-semibold px-1 rounded-1"
+                              style={{
+                                fontSize: '0.68rem',
+                                backgroundColor: '#f1f5f9',
+                                color: '#475569',
+                              }}
+                            >
+                              {n.readTag}
+                            </span>
+                          )}
+                          <span
+                            className="fw-semibold px-1 rounded-1"
+                            style={{
+                              fontSize: '0.68rem',
+                              backgroundColor:
+                                b.status === 'In Progress'
+                                  ? '#fef3c7'
+                                  : b.status === 'Approved'
+                                    ? '#e0f2fe'
+                                    : '#ecfdf5',
+                              color:
+                                b.status === 'In Progress'
+                                  ? '#92400e'
+                                  : b.status === 'Approved'
+                                    ? '#075985'
+                                    : '#166534',
+                            }}
+                          >
+                            {translateStatus(b.status)}
+                          </span>
                         </div>
                         <div className="small text-secondary">
                           {b.customerVillage} ·{' '}
@@ -230,6 +274,18 @@ export function BookingNotificationBell() {
                           <span className="font-mono-num">{b.bookingCode}</span>
                         </div>
                       </div>
+
+                      {!isUnread ? (
+                        <button
+                          type="button"
+                          onClick={() => dismissNotification(b._id)}
+                          className="btn btn-sm btn-link text-secondary p-1 flex-shrink-0"
+                          aria-label={n.dismissNotification}
+                          title={n.dismissNotification}
+                        >
+                          <X size={15} />
+                        </button>
+                      ) : null}
                     </div>
 
                     <div className="d-flex flex-wrap gap-2 mt-2">
@@ -252,11 +308,39 @@ export function BookingNotificationBell() {
                           <span>{n.callFarmer}</span>
                         </a>
                       ) : null}
+                      {isUnread ? (
+                        <button
+                          type="button"
+                          onClick={() => markSeen(b._id)}
+                          className="btn btn-sm btn-outline-success bg-white py-1 px-2 d-inline-flex align-items-center gap-1"
+                          style={{ minHeight: '32px', fontSize: '0.8rem' }}
+                        >
+                          <Check size={13} />
+                          <span>{n.markRead}</span>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => dismissNotification(b._id)}
+                          className="btn btn-sm btn-outline-danger bg-white py-1 px-2 d-inline-flex align-items-center gap-1"
+                          style={{ minHeight: '32px', fontSize: '0.8rem' }}
+                        >
+                          <Trash2 size={13} />
+                          <span>{n.dismissNotification}</span>
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
               })
             )}
+          </div>
+
+          <div
+            className="px-3 py-2 border-top text-secondary text-center"
+            style={{ fontSize: '0.74rem', backgroundColor: '#fafafa' }}
+          >
+            {n.autoClearNote}
           </div>
         </div>
       ) : null}

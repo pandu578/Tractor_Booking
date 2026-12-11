@@ -172,7 +172,7 @@ export const DEFAULT_SERVICES: TractorServiceDoc[] = [
     name: 'Ploughing',
     hourlyRate: 1000,
     description:
-      'Deep primary soil tilling and furrow preparation with Massey Ferguson 745 heavy-duty cultivator plough.',
+      'Deep primary soil tilling and furrow preparation with Massey Ferguson 7250 heavy-duty cultivator plough.',
     isActive: true,
   },
   {
@@ -186,7 +186,7 @@ export const DEFAULT_SERVICES: TractorServiceDoc[] = [
 ];
 
 export const DEFAULT_TRACTOR_SETTINGS: TractorSettingsDoc = {
-  tractorModel: 'Massey Ferguson 745',
+  tractorModel: 'Massey Ferguson 7250',
   isAvailable: true,
   availabilityNote: 'Ready for field bookings across local villages.',
   supportPhone: '',
@@ -338,15 +338,20 @@ export async function fetchPublicCatalog(): Promise<{
               _id: d.id,
               name: String(raw.name ?? ''),
               hourlyRate: Number(raw.hourlyRate ?? 1000),
-              description: String(raw.description ?? ''),
+              description: String(raw.description ?? '').replace(/Massey Ferguson 745/gi, 'Massey Ferguson 7250'),
               isActive: Boolean(raw.isActive ?? true),
             };
           })
           .sort((a, b) => a.name.localeCompare(b.name));
 
+    const rawModel = settingsSnap.exists()
+      ? String(settingsSnap.data().tractorModel ?? 'Massey Ferguson 7250')
+      : 'Massey Ferguson 7250';
+    const normalizedModel = rawModel.replace(/Massey Ferguson 745/gi, 'Massey Ferguson 7250');
+
     const tractor: TractorSettingsDoc = settingsSnap.exists()
       ? {
-          tractorModel: String(settingsSnap.data().tractorModel ?? 'Massey Ferguson 745'),
+          tractorModel: normalizedModel,
           isAvailable: Boolean(settingsSnap.data().isAvailable ?? true),
           availabilityNote: String(settingsSnap.data().availabilityNote ?? ''),
           supportPhone: String(settingsSnap.data().supportPhone ?? ''),
@@ -546,7 +551,7 @@ export async function createOnlineBooking(input: {
       hourlyRateSnapshot: rate,
       bookingDate: cleanDate,
       status: 'Pending',
-      tractorModel: 'Massey Ferguson 745',
+      tractorModel: 'Massey Ferguson 7250',
     };
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, `bookings/${bookingId}`);
@@ -724,12 +729,17 @@ export function subscribePendingBookingAlerts(
   onError: (message: string) => void
 ): Unsubscribe {
   const path = 'bookings';
-  const q = query(collection(db, 'bookings'), where('status', '==', 'Pending'), limit(30));
+  const q = query(
+    collection(db, 'bookings'),
+    where('status', 'in', ['Pending', 'Approved', 'In Progress']),
+    limit(100)
+  );
   return onSnapshot(
     q,
     (snap) => {
       const items = snap.docs
         .map((d) => mapBookingDoc(d.id, d.data() as Record<string, unknown>))
+        .filter((b) => b.source === 'ONLINE' || b.status === 'Pending')
         .sort((a, b) => b.createdAtMs - a.createdAtMs);
       onData(items);
     },
@@ -843,7 +853,7 @@ export async function createFieldBooking(input: {
     const running = input.existingBookings.find((b) => b.isTimerRunning);
     if (running) {
       throw new Error(
-        `Stopwatch is already running on job ${running.bookingCode}. Pause or complete it before starting a new job on the Massey Ferguson 745.`
+        `Stopwatch is already running on job ${running.bookingCode}. Pause or complete it before starting a new job on the Massey Ferguson 7250.`
       );
     }
   }
@@ -943,7 +953,7 @@ export async function startBookingTimer(
   const otherRunning = allBookings.find((b) => b._id !== booking._id && b.isTimerRunning);
   if (otherRunning) {
     throw new Error(
-      `Massey Ferguson 745 is currently running job ${otherRunning.bookingCode}. Pause or complete it first.`
+      `Massey Ferguson 7250 is currently running job ${otherRunning.bookingCode}. Pause or complete it first.`
     );
   }
 
@@ -1665,7 +1675,7 @@ export async function saveTractorSettingsByOwner(input: {
 
   try {
     await setDoc(ref, {
-      tractorModel: 'Massey Ferguson 745',
+      tractorModel: 'Massey Ferguson 7250',
       isAvailable: Boolean(input.isAvailable),
       availabilityNote: input.availabilityNote.trim().slice(0, 250),
       supportPhone: cleanPhone,

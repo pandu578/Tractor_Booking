@@ -216,7 +216,7 @@ export function HomePage() {
                 {!brokenImages.hero ? (
                   <img
                     src={HERO_IMAGE}
-                    alt="Massey Ferguson 745 tractor working in green agricultural farmland"
+                    alt="Massey Ferguson 7250 tractor working in green agricultural farmland"
                     referrerPolicy="no-referrer"
                     onError={() => setBrokenImages((prev) => ({ ...prev, hero: true }))}
                     className="w-100 h-100 object-fit-cover"

@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom';
 import { ExternalLink, LogIn, ShieldCheck, Tractor } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.tsx';
 import { useLanguage } from '../context/LanguageContext.tsx';
-import { OWNER_EMAIL } from '../firebase.ts';
 
 function isEmbeddedIframe(): boolean {
   try {
@@ -141,11 +140,7 @@ export function LoginPage() {
               <div className="fw-semibold mb-1" style={{ color: '#0f3d21' }}>
                 {t.login.ownerCardTitle}
               </div>
-              <p className="small text-secondary mb-2">{t.login.ownerCardDesc}</p>
-              <div className="small">
-                <span className="text-secondary">{t.login.registeredOwner} </span>
-                <strong className="font-mono">{OWNER_EMAIL}</strong>
-              </div>
+              <p className="small text-secondary mb-0">{t.login.ownerCardDesc}</p>
             </div>
 
             <button

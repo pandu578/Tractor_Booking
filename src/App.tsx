@@ -49,7 +49,7 @@ function RouteSeoSync() {
 
   useEffect(() => {
     const titleByPath: Record<string, string> = {
-      '/': 'Vijay Tractor Booking – Vijay Tractor Service (MF 745)',
+      '/': 'Vijay Tractor Booking – Vijay Tractor Service (MF 7250)',
       '/status': 'Customer Dashboard – Vijay Tractor Booking & Balance',
       '/customer-dashboard': 'Customer Dashboard – Vijay Tractor Booking & Balance',
       '/customer-care': 'Customer Care – Vijay Tractor Booking Help Desk',
