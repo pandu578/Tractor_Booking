@@ -1,0 +1,6 @@
+{
+  "name": "Vijay Tractor Service",
+  "description": "Manage Massey Ferguson 745 tractor bookings, field job stopwatches, customer accounts, and billing for Vijay Tractor Service.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

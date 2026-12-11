@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Allow: /status
+Allow: /customer-dashboard
+Allow: /customer-care
+Disallow: /owner-dashboard
+Disallow: /driver-dashboard
+Disallow: /login
+Disallow: /api/

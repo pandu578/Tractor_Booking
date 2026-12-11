@@ -1,0 +1,712 @@
+{
+  "entities": {
+    "Service": {
+      "title": "Service",
+      "description": "Tractor agricultural service offering with live hourly rate in INR.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Service name such as Ploughing or Rotavator."
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Hourly service rate in Indian Rupees (INR)."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Short farmer-friendly service description."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the service is currently offered."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["name", "hourlyRate", "description", "isActive", "createdAt", "updatedAt"]
+    },
+    "TractorSettings": {
+      "title": "TractorSettings",
+      "description": "Availability configuration for the single Massey Ferguson 745 tractor.",
+      "type": "object",
+      "properties": {
+        "tractorModel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Tractor model name."
+        },
+        "isAvailable": {
+          "type": "boolean",
+          "description": "Whether online bookings are currently open."
+        },
+        "availabilityNote": {
+          "type": "string",
+          "maxLength": 250,
+          "description": "Short status message shown to farmers."
+        },
+        "supportPhone": {
+          "type": "string",
+          "maxLength": 15,
+          "description": "Optional Customer Care phone number for direct calls."
+        },
+        "supportWhatsApp": {
+          "type": "string",
+          "maxLength": 15,
+          "description": "Optional Customer Care WhatsApp number."
+        },
+        "supportHours": {
+          "type": "string",
+          "maxLength": 100,
+          "description": "Customer Care working hours displayed to farmers."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["tractorModel", "isAvailable", "availabilityNote", "updatedAt"]
+    },
+    "DriverProfile": {
+      "title": "DriverProfile",
+      "description": "Single authorized tractor driver profile managed strictly by the Owner.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100,
+          "description": "Driver full name."
+        },
+        "mobile": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "10-digit driver mobile number."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 5,
+          "maxLength": 150,
+          "description": "Lowercase Google email authorized for driver sign-in."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether the driver account is currently enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": ["name", "mobile", "email", "isActive", "createdAt", "updatedAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "Permanent farmer customer profile keyed by unique 10-digit mobile number.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Farmer full name."
+        },
+        "mobile": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Unique 10-digit Indian mobile number."
+        },
+        "village": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Village or field location."
+        },
+        "totalHours": {
+          "type": "number",
+          "description": "Cumulative completed billable hours."
+        },
+        "totalBilled": {
+          "type": "number",
+          "description": "Total billed amount in INR."
+        },
+        "totalPaid": {
+          "type": "number",
+          "description": "Total paid amount in INR."
+        },
+        "outstandingBalance": {
+          "type": "number",
+          "description": "Remaining unpaid balance in INR."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server update timestamp."
+        }
+      },
+      "required": [
+        "name",
+        "mobile",
+        "village",
+        "totalHours",
+        "totalBilled",
+        "totalPaid",
+        "outstandingBalance",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Tractor booking record covering ONLINE requests and FIELD walk-in work with stopwatch audit fields.",
+      "type": "object",
+      "properties": {
+        "bookingCode": {
+          "type": "string",
+          "pattern": "^VTS-[0-9]{4}-[0-9A-Z]{4,12}$",
+          "minLength": 13,
+          "maxLength": 24,
+          "description": "Human-readable booking code."
+        },
+        "customerMobile": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Farmer 10-digit mobile number."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Farmer full name."
+        },
+        "customerVillage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Village or field location."
+        },
+        "serviceId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Referenced service document ID."
+        },
+        "serviceName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Snapshot service name."
+        },
+        "hourlyRateSnapshot": {
+          "type": "number",
+          "description": "Hourly rate locked at booking time."
+        },
+        "source": {
+          "type": "string",
+          "enum": ["ONLINE", "FIELD"],
+          "description": "Booking origination channel."
+        },
+        "bookingDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Scheduled date in YYYY-MM-DD format."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "In Progress", "Completed", "Cancelled"],
+          "description": "Current operational status."
+        },
+        "workStartTimeMs": {
+          "type": "number",
+          "description": "Epoch milliseconds when work first started (0 if not started)."
+        },
+        "workEndTimeMs": {
+          "type": "number",
+          "description": "Epoch milliseconds when work finished (0 if not finished)."
+        },
+        "stopwatchStartTimeMs": {
+          "type": "number",
+          "description": "Epoch milliseconds of current running stopwatch segment (0 if paused/stopped)."
+        },
+        "accumulatedSeconds": {
+          "type": "number",
+          "description": "Accumulated stopwatch seconds across paused segments."
+        },
+        "isTimerRunning": {
+          "type": "boolean",
+          "description": "Whether the field stopwatch is actively running."
+        },
+        "timerStopped": {
+          "type": "boolean",
+          "description": "Whether the field stopwatch has been finalized."
+        },
+        "actualDurationSeconds": {
+          "type": "number",
+          "description": "Permanent actual elapsed stopwatch seconds."
+        },
+        "finalBillableMinutes": {
+          "type": "number",
+          "description": "Final billable working duration in minutes."
+        },
+        "finalAmount": {
+          "type": "number",
+          "description": "Final calculated bill amount in INR."
+        },
+        "paidAmount": {
+          "type": "number",
+          "description": "Total amount paid towards this booking in INR."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending", "Partial", "Paid"],
+          "description": "Settlement status for this booking."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "bookingCode",
+        "customerMobile",
+        "customerName",
+        "customerVillage",
+        "serviceId",
+        "serviceName",
+        "hourlyRateSnapshot",
+        "source",
+        "bookingDate",
+        "status",
+        "workStartTimeMs",
+        "workEndTimeMs",
+        "stopwatchStartTimeMs",
+        "accumulatedSeconds",
+        "isTimerRunning",
+        "timerStopped",
+        "actualDurationSeconds",
+        "finalBillableMinutes",
+        "finalAmount",
+        "paidAmount",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PublicStatusBooking": {
+      "title": "PublicStatusBooking",
+      "description": "Sanitized customer-visible booking status and final bill summary isolated by mobile number.",
+      "type": "object",
+      "properties": {
+        "bookingCode": {
+          "type": "string",
+          "pattern": "^VTS-[0-9]{4}-[0-9A-Z]{4,12}$",
+          "minLength": 13,
+          "maxLength": 24,
+          "description": "Booking code."
+        },
+        "mobile": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Farmer 10-digit mobile number matching parent path."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Farmer full name."
+        },
+        "customerVillage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Village name."
+        },
+        "serviceName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Tractor service name."
+        },
+        "hourlyRate": {
+          "type": "number",
+          "description": "Hourly rate in INR."
+        },
+        "bookingDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Booking date in YYYY-MM-DD format."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending", "Approved", "In Progress", "Completed", "Cancelled"],
+          "description": "Current booking status."
+        },
+        "finalBillableMinutes": {
+          "type": "number",
+          "description": "Final billable duration in minutes."
+        },
+        "finalAmount": {
+          "type": "number",
+          "description": "Final bill total in INR."
+        },
+        "paidAmount": {
+          "type": "number",
+          "description": "Amount paid in INR."
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending", "Partial", "Paid"],
+          "description": "Payment settlement status."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "bookingCode",
+        "mobile",
+        "customerName",
+        "customerVillage",
+        "serviceName",
+        "hourlyRate",
+        "bookingDate",
+        "status",
+        "finalBillableMinutes",
+        "finalAmount",
+        "paidAmount",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Payment": {
+      "title": "Payment",
+      "description": "Immutable Cash or UPI payment ledger entry collected by Owner or Driver.",
+      "type": "object",
+      "properties": {
+        "customerMobile": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Farmer 10-digit mobile number."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Farmer full name."
+        },
+        "bookingId": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Associated booking ID or empty string for account-level payment."
+        },
+        "bookingCode": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Associated booking code or empty string."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Collected amount in INR."
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": ["Cash", "UPI"],
+          "description": "Mode of payment."
+        },
+        "paymentDate": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Date of payment in YYYY-MM-DD format."
+        },
+        "collectedByRole": {
+          "type": "string",
+          "enum": ["owner", "driver"],
+          "description": "Role of staff member who collected the payment."
+        },
+        "collectedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Name of staff member who collected the payment."
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Optional payment reference or note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": [
+        "customerMobile",
+        "customerName",
+        "bookingId",
+        "bookingCode",
+        "amount",
+        "paymentMode",
+        "paymentDate",
+        "collectedByRole",
+        "collectedByName",
+        "notes",
+        "createdAt"
+      ]
+    },
+    "SupportRequest": {
+      "title": "SupportRequest",
+      "description": "Customer care callback or help request submitted by a farmer and managed by the Owner.",
+      "type": "object",
+      "properties": {
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Farmer full name."
+        },
+        "customerMobile": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Farmer 10-digit mobile number."
+        },
+        "customerVillage": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "description": "Village or field location."
+        },
+        "bookingCode": {
+          "type": "string",
+          "maxLength": 24,
+          "description": "Optional related booking code."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Booking Help", "Billing & Balance", "Tractor Arrival", "Other"],
+          "description": "Support issue category."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 600,
+          "description": "Farmer question or callback details."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Open", "Resolved"],
+          "description": "Ticket resolution status."
+        },
+        "ownerNote": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Internal or follow-up note recorded by the Owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": [
+        "customerName",
+        "customerMobile",
+        "customerVillage",
+        "bookingCode",
+        "category",
+        "message",
+        "status",
+        "ownerNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DeletedRecord": {
+      "title": "DeletedRecord",
+      "description": "Immutable backup snapshot created whenever a booking, customer, or payment is deleted so Owner or Driver can restore it.",
+      "type": "object",
+      "properties": {
+        "entityType": {
+          "type": "string",
+          "enum": ["booking", "customer", "payment"],
+          "description": "Kind of deleted record."
+        },
+        "originalId": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "Original document ID of the deleted entity."
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Human-readable title shown in the Recycle Bin."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Summary details such as village, date, service, or payment mode."
+        },
+        "customerMobile": {
+          "type": "string",
+          "pattern": "^[0-9]{10}$",
+          "minLength": 10,
+          "maxLength": 10,
+          "description": "Associated farmer 10-digit mobile number."
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Associated farmer full name."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Relevant INR amount for quick identification."
+        },
+        "deletedByRole": {
+          "type": "string",
+          "enum": ["owner", "driver"],
+          "description": "Role of staff member who deleted the record."
+        },
+        "deletedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Name of staff member who deleted the record."
+        },
+        "deletedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server deletion timestamp."
+        },
+        "customerData": {
+          "type": "object",
+          "description": "Native map backup of customer fields when a customer is deleted."
+        },
+        "bookings": {
+          "type": "array",
+          "description": "Bounded native list of deleted booking snapshots."
+        },
+        "payments": {
+          "type": "array",
+          "description": "Bounded native list of deleted payment snapshots."
+        }
+      },
+      "required": [
+        "entityType",
+        "originalId",
+        "title",
+        "subtitle",
+        "customerMobile",
+        "customerName",
+        "amount",
+        "deletedByRole",
+        "deletedByName",
+        "deletedAt",
+        "customerData",
+        "bookings",
+        "payments"
+      ]
+    }
+  },
+  "firestore": {
+    "/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/Service" },
+      "description": "Publicly readable tractor service catalog managed by the Owner."
+    },
+    "/app_config/{configId}": {
+      "schema": { "$ref": "#/entities/TractorSettings" },
+      "description": "Singleton configuration documents: tractor_settings (publicly readable) and driver_profile (restricted to Owner and authorized Driver)."
+    },
+    "/customers/{mobile}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Permanent customer profiles keyed by 10-digit mobile number."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "All ONLINE and FIELD tractor bookings with stopwatch audit records."
+    },
+    "/public_status/{mobile}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/PublicStatusBooking" },
+      "description": "Sanitized customer status records isolated strictly under the customer's 10-digit mobile number."
+    },
+    "/payments/{paymentId}": {
+      "schema": { "$ref": "#/entities/Payment" },
+      "description": "Immutable Cash and UPI payment ledger readable only by the Owner."
+    },
+    "/support_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/SupportRequest" },
+      "description": "Customer care callback and help requests created publicly and managed strictly by the Owner."
+    },
+    "/deleted_records/{recordId}": {
+      "schema": { "$ref": "#/entities/DeletedRecord" },
+      "description": "Recycle Bin backup snapshots of deleted bookings, customers, and payments for one-click recovery."
+    }
+  }
+}
